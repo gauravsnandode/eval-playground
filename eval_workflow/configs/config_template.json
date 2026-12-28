@@ -1,0 +1,63 @@
+{
+  "_comment": "Template for creating new use case evaluation configs. Copy this file and fill in values.",
+  "_instructions": "1. Set use_case, pipeline_name, pipeline_stages. 2. Add evaluators (automated + llm_judge). 3. Define scenarios. 4. Set thresholds after first baseline run.",
+
+  "use_case": "<rag | summarization | obligation_extraction | agentic | custom>",
+  "pipeline_name": "<Human-readable name of the pipeline being evaluated>",
+  "pipeline_stages": [
+    "<stage_1>",
+    "<stage_2>",
+    "<stage_3>"
+  ],
+
+  "dataset": {
+    "path": "<path to golden dataset JSON>",
+    "format": "<standard | custom>",
+    "total_queries": 0,
+    "documents_dir": "<path to source documents directory>"
+  },
+
+  "evaluators": {
+    "automated": [
+      {
+        "name": "<evaluator_name>",
+        "stage": "<pipeline_stage>",
+        "description": "<What does this evaluator measure?>",
+        "threshold": 0.0,
+        "priority": "<critical | high | medium | low>",
+        "module": "<python module path>",
+        "class": "<class name>",
+        "method": "<method name>"
+      }
+    ],
+    "llm_judge": [
+      {
+        "name": "<evaluator_name>",
+        "stage": "<pipeline_stage>",
+        "description": "<What does this evaluator measure?>",
+        "threshold": 0.0,
+        "priority": "<critical | high | medium | low>",
+        "model": "gpt-4o-mini",
+        "prompt_key": "<key to look up prompt template>",
+        "langfuse_evaluator_tag": "<optional LangFuse evaluator tag>",
+        "estimated_cost_per_query": 0.003
+      }
+    ]
+  },
+
+  "scenarios": [
+    {
+      "name": "<scenario_name>",
+      "description": "<What does this scenario test?>",
+      "min_samples": 5,
+      "priority": "<baseline | critical | high | medium | low>"
+    }
+  ],
+
+  "runner": {
+    "checkpoint_interval": 10,
+    "max_retries": 3,
+    "retry_delay_seconds": 2,
+    "default_top_k": null
+  }
+}

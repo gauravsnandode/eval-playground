@@ -1,0 +1,148 @@
+{
+  "_comment": "Example evaluator configuration for RAG use case. Copy and adapt for new use cases.",
+
+  "use_case": "rag",
+  "pipeline_name": "Policy Document RAG",
+  "pipeline_stages": [
+    "chunking",
+    "embedding",
+    "retrieval",
+    "reranking",
+    "generation"
+  ],
+
+  "dataset": {
+    "path": "ML_Workflows/golden_dataset_creation/privacy_qa.json",
+    "format": "legalbench_rag",
+    "total_queries": 194,
+    "documents_dir": "ML_Workflows/golden_dataset_creation/privacy_qa/"
+  },
+
+  "evaluators": {
+    "automated": [
+      {
+        "name": "mrr",
+        "stage": "retrieval",
+        "description": "Mean Reciprocal Rank — rank of first correct chunk",
+        "threshold": 0.50,
+        "priority": "critical",
+        "module": "benchmarking.retrieval_metrics",
+        "class": "RetrievalMetrics",
+        "method": "compute_mrr"
+      },
+      {
+        "name": "hit_rate",
+        "stage": "retrieval",
+        "description": "Fraction of queries with at least one correct chunk",
+        "threshold": 0.60,
+        "priority": "critical",
+        "module": "benchmarking.retrieval_metrics",
+        "class": "RetrievalMetrics",
+        "method": "compute_hit_rate"
+      },
+      {
+        "name": "recall_at_k",
+        "stage": "retrieval",
+        "description": "Fraction of correct chunks found in top-K",
+        "threshold": 0.40,
+        "priority": "high",
+        "module": "benchmarking.retrieval_metrics",
+        "class": "RetrievalMetrics",
+        "method": "compute_recall_at_k"
+      }
+    ],
+    "llm_judge": [
+      {
+        "name": "faithfulness",
+        "stage": "generation",
+        "description": "Is the answer grounded in retrieved context?",
+        "threshold": 0.80,
+        "priority": "critical",
+        "model": "gpt-4o-mini",
+        "prompt_key": "faithfulness",
+        "langfuse_evaluator_tag": "rag-faithfulness",
+        "estimated_cost_per_query": 0.003
+      },
+      {
+        "name": "context_relevance",
+        "stage": "retrieval",
+        "description": "Is the retrieved context relevant to the query?",
+        "threshold": 0.70,
+        "priority": "high",
+        "model": "gpt-4o-mini",
+        "prompt_key": "context_relevance",
+        "langfuse_evaluator_tag": "Contextrelevance",
+        "estimated_cost_per_query": 0.003
+      },
+      {
+        "name": "correctness",
+        "stage": "generation",
+        "description": "Does the answer match the ground truth?",
+        "threshold": 0.60,
+        "priority": "critical",
+        "model": "gpt-4o-mini",
+        "prompt_key": "correctness",
+        "langfuse_evaluator_tag": "Correctness",
+        "estimated_cost_per_query": 0.003
+      }
+    ]
+  },
+
+  "scenarios": [
+    {
+      "name": "single_doc_single_section",
+      "description": "Query answered by one section in one document",
+      "min_samples": 10,
+      "priority": "baseline"
+    },
+    {
+      "name": "single_doc_multi_section",
+      "description": "Query requires multiple sections from one document",
+      "min_samples": 10,
+      "priority": "high"
+    },
+    {
+      "name": "multi_doc",
+      "description": "Query requires information from multiple documents",
+      "min_samples": 10,
+      "priority": "high"
+    },
+    {
+      "name": "negative_unanswerable",
+      "description": "Query about topic not present in any document",
+      "min_samples": 10,
+      "priority": "critical"
+    },
+    {
+      "name": "partial_information",
+      "description": "Only part of the answer is in the retrieved chunks",
+      "min_samples": 5,
+      "priority": "medium"
+    },
+    {
+      "name": "ambiguous_query",
+      "description": "Query has multiple valid interpretations",
+      "min_samples": 5,
+      "priority": "medium"
+    },
+    {
+      "name": "cross_reference",
+      "description": "Answer requires following cross-references between sections",
+      "min_samples": 5,
+      "priority": "high"
+    },
+    {
+      "name": "long_answer",
+      "description": "Answer spans multiple long passages",
+      "min_samples": 5,
+      "priority": "medium"
+    }
+  ],
+
+  "runner": {
+    "checkpoint_interval": 10,
+    "max_retries": 3,
+    "retry_delay_seconds": 2,
+    "default_top_k": null
+  }
+}
